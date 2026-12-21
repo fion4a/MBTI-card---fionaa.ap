@@ -141,8 +141,8 @@
     .card-cursor.is-pressed { transform: translate(-50%, -50%) scale(0.82); }
 
     @media (hover: hover) and (pointer: fine) {
-      .custom-card-cursor #scene-wrap canvas,
-      .custom-card-cursor #scene-wrap .fallback-card { cursor: none; }
+      body.custom-card-cursor #scene-wrap,
+      body.custom-card-cursor #scene-wrap * { cursor: none !important; }
     }
 
     #scene-wrap canvas {
