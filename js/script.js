@@ -833,6 +833,30 @@
        3. THREE.JS â€” KARTU DENGAN TATA LETAK RAPI
        ============================================================ */
     const wrap = document.getElementById("scene-wrap");
+    const cardCursor = document.getElementById("cardCursor");
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (finePointer.matches) {
+      document.body.classList.add("custom-card-cursor");
+      wrap.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch") return;
+        const bounds = wrap.getBoundingClientRect();
+        cardCursor.style.left = `${event.clientX - bounds.left}px`;
+        cardCursor.style.top = `${event.clientY - bounds.top}px`;
+        cardCursor.classList.add("is-visible");
+      });
+      wrap.addEventListener("pointerleave", () => {
+        cardCursor.classList.remove("is-visible", "is-pressed");
+      });
+      wrap.addEventListener("pointerdown", () => {
+        cardCursor.classList.add("is-pressed");
+      });
+      wrap.addEventListener("pointerup", () => {
+        cardCursor.classList.remove("is-pressed");
+      });
+      wrap.addEventListener("pointercancel", () => {
+        cardCursor.classList.remove("is-pressed");
+      });
+    }
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);

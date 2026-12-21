@@ -92,6 +92,59 @@
 
     .webgl-ready #scene-wrap { touch-action: none; }
 
+    .card-cursor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 5;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(164, 236, 255, 0.82);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(97, 219, 255, 0.22), rgba(54, 169, 231, 0.08) 68%, transparent);
+      box-shadow: 0 0 18px rgba(79, 205, 255, 0.3), inset 0 0 10px rgba(188, 245, 255, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.75);
+      transition: opacity 160ms ease, transform 160ms ease;
+      backdrop-filter: blur(2px);
+    }
+
+    .card-cursor::before,
+    .card-cursor::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+
+    .card-cursor::before {
+      width: 24px;
+      height: 24px;
+      border: 1px solid rgba(181, 244, 255, 0.55);
+    }
+
+    .card-cursor::after {
+      width: 4px;
+      height: 4px;
+      background: #d7fbff;
+      box-shadow: 0 0 8px rgba(155, 238, 255, 0.9);
+    }
+
+    .card-cursor.is-visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .card-cursor.is-pressed { transform: translate(-50%, -50%) scale(0.82); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .custom-card-cursor #scene-wrap canvas,
+      .custom-card-cursor #scene-wrap .fallback-card { cursor: none; }
+    }
+
     #scene-wrap canvas {
       display: block;
       width: 100% !important;
@@ -514,4 +567,8 @@
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
       }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .card-cursor { display: none; }
     }
