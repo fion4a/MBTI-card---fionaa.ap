@@ -54,7 +54,6 @@ Browser dapat membatasi autoplay. Jika musik tidak mulai otomatis, klik tombol m
 ├── js/
 │   ├── script.js
 │   ├── card-fallback.js
-│   ├── audio.js
 │   ├── data.js
 │   └── intro.js
 ├── assets/
@@ -65,7 +64,7 @@ Browser dapat membatasi autoplay. Jika musik tidak mulai otomatis, klik tombol m
 └── intro_4.js
 ```
 
-`index.html` memuat `js/script.js` dan `js/card-fallback.js`. `js/audio.js`, `js/data.js`, `js/intro.js`, serta `intro_2.js`, `intro_3.js`, dan `intro_4.js` disimpan sebagai file pendukung/alternatif dan saat ini tidak dimuat oleh halaman.
+`index.html` memuat `js/script.js` dan `js/card-fallback.js`. `js/data.js`, `js/intro.js`, serta `intro_2.js`, `intro_3.js`, dan `intro_4.js` disimpan sebagai file alternatif dan saat ini tidak dimuat oleh halaman. Audio yang digunakan halaman hanya lagu `assets/audio/Tides_of_Clarity.mp3`; efek suara laut prosedural tidak digunakan.
 
 ## Teknologi
 

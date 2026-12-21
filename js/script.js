@@ -1512,120 +1512,37 @@
 
     const soundBtn = document.getElementById("soundBtn");
     const backgroundMusic = document.getElementById("backgroundMusic");
-    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-    let oceanAudio = null;
-    let soundEnabled = false;
 
     async function startMusic() {
       try {
         await backgroundMusic.play();
-        soundEnabled = true;
-        soundBtn.setAttribute("aria-pressed", "true");
-        soundBtn.setAttribute("aria-label", "Matikan musik");
         return true;
       } catch (error) {
         if (error.name === "NotAllowedError") {
-          soundBtn.setAttribute("aria-pressed", "false");
-          soundBtn.setAttribute("aria-label", "Putar musik");
+          console.info("Autoplay diblokir browser; klik tombol musik untuk memulai.");
           return false;
         }
         console.error("Tidak dapat memutar musik:", error);
-        soundBtn.setAttribute("aria-pressed", "false");
-        soundBtn.setAttribute("aria-label", "Musik tidak tersedia; coba lagi");
         return false;
       }
     }
 
-    backgroundMusic.volume = 0.42;
-    startMusic();
-
-    function createOceanAudio() {
-      const context = new AudioContextConstructor();
-      const buffer = context.createBuffer(1, context.sampleRate * 4, context.sampleRate);
-      const samples = buffer.getChannelData(0);
-      for (let i = 0; i < samples.length; i++) {
-        samples[i] = Math.random() * 2 - 1;
-      }
-
-      const noise = context.createBufferSource();
-      noise.buffer = buffer;
-      noise.loop = true;
-
-      const lowPass = context.createBiquadFilter();
-      lowPass.type = "lowpass";
-      lowPass.frequency.value = 650;
-      lowPass.Q.value = 0.5;
-
-      const highPass = context.createBiquadFilter();
-      highPass.type = "highpass";
-      highPass.frequency.value = 65;
-      highPass.Q.value = 0.5;
-
-      const swell = context.createGain();
-      swell.gain.value = 0.48;
-
-      const master = context.createGain();
-      master.gain.value = 0;
-
-      const swellOscillator = context.createOscillator();
-      swellOscillator.frequency.value = 0.075;
-      const swellDepth = context.createGain();
-      swellDepth.gain.value = 0.38;
-
-      noise.connect(lowPass);
-      lowPass.connect(highPass);
-      highPass.connect(swell);
-      swell.connect(master);
-      master.connect(context.destination);
-      swellOscillator.connect(swellDepth);
-      swellDepth.connect(swell.gain);
-      noise.start();
-      swellOscillator.start();
-
-      return { context, master };
+    function syncMusicButton() {
+      const isPlaying = !backgroundMusic.paused;
+      soundBtn.setAttribute("aria-pressed", String(isPlaying));
+      soundBtn.setAttribute("aria-label", isPlaying ? "Matikan musik" : "Putar musik");
     }
 
+    backgroundMusic.addEventListener("play", syncMusicButton);
+    backgroundMusic.addEventListener("pause", syncMusicButton);
+    backgroundMusic.volume = 0.42;
+    syncMusicButton();
+    startMusic();
+
     soundBtn.addEventListener("click", async () => {
-      if (!soundEnabled) {
-        const musicPlayback = startMusic();
-        let oceanStarted = false;
-        try {
-          if (AudioContextConstructor && !oceanAudio) oceanAudio = createOceanAudio();
-          if (oceanAudio) {
-            await oceanAudio.context.resume();
-            oceanStarted = oceanAudio.context.state === "running";
-          }
-        } catch (error) {
-          console.error("Tidak dapat mengaktifkan suara laut:", error);
-        }
-
-        const musicStarted = await musicPlayback;
-        soundEnabled = oceanStarted || musicStarted;
-        if (oceanStarted && oceanAudio) {
-          oceanAudio.master.gain.cancelScheduledValues(oceanAudio.context.currentTime);
-          oceanAudio.master.gain.setTargetAtTime(0.16, oceanAudio.context.currentTime, 0.8);
-        }
-        if (!soundEnabled) {
-          soundBtn.setAttribute("aria-pressed", "false");
-          soundBtn.setAttribute("aria-label", "Suara tidak tersedia; coba lagi");
-          return;
-        }
+      if (backgroundMusic.paused) {
+        await startMusic();
       } else {
-        soundEnabled = false;
         backgroundMusic.pause();
-        if (oceanAudio) {
-          oceanAudio.master.gain.cancelScheduledValues(oceanAudio.context.currentTime);
-          oceanAudio.master.gain.setTargetAtTime(0, oceanAudio.context.currentTime, 0.35);
-          window.setTimeout(() => {
-            if (!soundEnabled && oceanAudio.context.state === "running") {
-              oceanAudio.context.suspend().catch((error) => {
-                console.error("Tidak dapat menghentikan suara laut:", error);
-              });
-            }
-          }, 1200);
-        }
       }
-
-      soundBtn.setAttribute("aria-pressed", String(soundEnabled));
-      soundBtn.setAttribute("aria-label", soundEnabled ? "Matikan musik" : "Putar musik");
     });

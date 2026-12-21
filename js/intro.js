@@ -67,7 +67,6 @@
   let pointerId = null;
   let previousAngle = 0;
   let lastInteraction = performance.now();
-  let lastSpinSound = 0;
   let counterHintUntil = 0;
 
   let autoOpen = null; // { start, duration, fromProgress }
@@ -282,10 +281,6 @@
     if (openState || finished) return;
     openState = { start: now };
 
-    if (window.OceanAudio) {
-      window.OceanAudio.enableFromInteraction();
-      window.OceanAudio.play("splash");
-    }
 
     // Petunjuk dan tombol menghilang (0.45 detik)
     prompt.style.transition = "opacity 450ms ease, transform 450ms ease";
@@ -374,11 +369,6 @@
       spinVelocity = Math.min(4.5, spinVelocity + delta * 3);
       lastInteraction = now;
 
-      if (window.OceanAudio && now - lastSpinSound > 240) {
-        window.OceanAudio.enableFromInteraction();
-        window.OceanAudio.play("spin");
-        lastSpinSound = now;
-      }
 
       if (progress >= REQUIRED_TURN) {
         triggerOpenSequence(now);
@@ -609,7 +599,6 @@
     lastInteraction = performance.now();
     screen.classList.add("is-dragging");
     screen.setPointerCapture(event.pointerId);
-    if (window.OceanAudio) window.OceanAudio.enableFromInteraction();
     event.preventDefault();
   });
 
@@ -655,10 +644,6 @@
   prompt.addEventListener("click", () => {
     if (openState || autoOpen || finished) return;
     const now = performance.now();
-    if (window.OceanAudio) {
-      window.OceanAudio.enableFromInteraction();
-      window.OceanAudio.play("spin");
-    }
     if (reducedMotion) {
       progress = REQUIRED_TURN;
       triggerOpenSequence(now);

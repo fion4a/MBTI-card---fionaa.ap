@@ -110,7 +110,6 @@
   let spinVelocity = 0;
   let pointerId = null;
   let previousAngle = 0;
-  let lastSpinSound = 0;
 
   let tiltX = 0;
   let tiltY = 0;
@@ -326,10 +325,6 @@
     if (openState || finished) return;
     openState = { start: now };
 
-    if (window.OceanAudio) {
-      window.OceanAudio.enableFromInteraction();
-      window.OceanAudio.play("splash");
-    }
 
     prompt.style.transition = "opacity 450ms ease";
     prompt.classList.add("is-hidden");
@@ -399,11 +394,6 @@
         shakeUntil = now + 150;
       }
 
-      if (window.OceanAudio && now - lastSpinSound > 240) {
-        window.OceanAudio.enableFromInteraction();
-        window.OceanAudio.play("spin");
-        lastSpinSound = now;
-      }
 
       if (progress >= REQUIRED_TURN) {
         triggerOpenSequence(now);
@@ -688,7 +678,6 @@
     previousAngle = pointAngle(event);
     screen.classList.add("is-dragging");
     screen.setPointerCapture(event.pointerId);
-    if (window.OceanAudio) window.OceanAudio.enableFromInteraction();
     event.preventDefault();
   });
 
@@ -741,10 +730,6 @@
   prompt.addEventListener("click", () => {
     if (openState || autoOpen || finished) return;
     const now = performance.now();
-    if (window.OceanAudio) {
-      window.OceanAudio.enableFromInteraction();
-      window.OceanAudio.play("spin");
-    }
     if (reducedMotion) {
       progress = REQUIRED_TURN;
       triggerOpenSequence(now);
