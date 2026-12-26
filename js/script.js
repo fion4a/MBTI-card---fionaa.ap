@@ -751,9 +751,16 @@
     }
 
     let logoTime = 0;
-    function renderLogo() {
+    let logoLastFrame = performance.now();
+    function renderLogo(now) {
       requestAnimationFrame(renderLogo);
-      logoTime += 0.016;
+      if (document.hidden) {
+        logoLastFrame = now;
+        return;
+      }
+      const elapsed = Math.min((now - logoLastFrame) / 1000, 0.1);
+      logoLastFrame = now;
+      logoTime += elapsed;
       lctx.clearRect(0, 0, logoW, logoH);
 
       drawWaveLeft(lctx, logoTime);
@@ -781,7 +788,7 @@
 
       drawLogoBubbles(lctx, logoTime);
     }
-    renderLogo();
+    requestAnimationFrame(renderLogo);
 
     /* ============================================================
        2. DATA MBTI
@@ -835,6 +842,7 @@
     const wrap = document.getElementById("scene-wrap");
     const cardCursor = document.getElementById("cardCursor");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const coarsePointer = window.matchMedia("(hover: none), (pointer: coarse)");
     if (finePointer.matches) {
       document.body.classList.add("custom-card-cursor");
       wrap.addEventListener("pointermove", (event) => {
@@ -855,6 +863,35 @@
       });
       wrap.addEventListener("pointercancel", () => {
         cardCursor.classList.remove("is-pressed");
+      });
+    }
+    if (coarsePointer.matches) {
+      let touchCursorTimer = 0;
+      const showTouchCursor = (event) => {
+        const bounds = wrap.getBoundingClientRect();
+        cardCursor.style.left = `${event.clientX - bounds.left}px`;
+        cardCursor.style.top = `${event.clientY - bounds.top}px`;
+        cardCursor.classList.add("is-visible");
+        window.clearTimeout(touchCursorTimer);
+        touchCursorTimer = window.setTimeout(() => {
+          cardCursor.classList.remove("is-visible", "is-pressed");
+        }, 700);
+      };
+      wrap.addEventListener("pointerdown", (event) => {
+        if (event.pointerType !== "touch") return;
+        showTouchCursor(event);
+        cardCursor.classList.add("is-pressed");
+      });
+      wrap.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch") showTouchCursor(event);
+      });
+      wrap.addEventListener("pointerup", (event) => {
+        if (event.pointerType !== "touch") return;
+        cardCursor.classList.remove("is-pressed");
+        showTouchCursor(event);
+      });
+      wrap.addEventListener("pointercancel", () => {
+        cardCursor.classList.remove("is-visible", "is-pressed");
       });
     }
     const scene = new THREE.Scene();
